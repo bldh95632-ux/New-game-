@@ -9,10 +9,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Find the project
         run: |
+          echo "::notice::Files in repo: $(ls -A | tr '\n' ' ')"
           for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z" -d work; done || true
-          S=$(grep -rl --include=settings.gradle.kts NeonDrift . | head -n1)
-          echo "Found: $S"
-          test -n "$S"
+          S=$(grep -rl --include=settings.gradle.kts NeonDrift . 2>/dev/null | head -n1 || true)
+          if [ -z "$S" ]; then
+            echo "::error::Project not found. Files: $(ls -A | tr '\n' ' ')"
+            exit 1
+          fi
           echo "PROJ=$(dirname "$S")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v5
         with:
